@@ -1,0 +1,22 @@
+# Local machine with the phone on USB (not the VPS).
+name: sms_goku_runner
+
+services:
+  runner:
+    build: .
+    container_name: sms_goku_runner
+    env_file: [../.app.env/runner.env]
+    # shares the host's adb server (:5037) if one is running, else starts its own
+    network_mode: host
+    init: true
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb   # bind, not devices: survives replug
+      - adb_keys:/root/.android     # keeps the phone's RSA approval
+    device_cgroup_rules:
+      - "c 189:* rmw"               # USB devices
+    # let an in-flight send finish (ADB_TIMEOUT=45), else it is re-queued and sent twice
+    stop_grace_period: 75s
+    restart: unless-stopped
+
+volumes:
+  adb_keys:

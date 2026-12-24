@@ -34,6 +34,13 @@ set -a; . runner.env; set +a                # load into env
 python3 pythonrunner/main.py
 ```
 
+Or in Docker (Linux host; same `runner.env`):
+
+```bash
+docker compose -f pythonrunner/docker-compose.yml up -d --build
+docker compose -f pythonrunner/docker-compose.yml logs -f
+```
+
 - Simulator: http://<vps>:9161 (key = `DEMO_API_KEY`)
 - Docs: http://<vps>:9160/docs
 - No phone: `SMS_TRANSPORT=mock python3 pythonrunner/main.py` (numbers ending in 0 fail)
